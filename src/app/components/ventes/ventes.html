@@ -1,0 +1,423 @@
+<div class="achat-page">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-cart-check me-2"></i>
+                Gestion des ventes
+            </h2>
+
+            <p class="page-subtitle">
+                Gérez les ventes et les clients.
+            </p>
+
+        </div>
+
+        @if (authService.canCreate('VENTE')) {
+
+        <button
+            class="btn btn-primary btn-add"
+            (click)="openAddModal()">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            Nouvelle vente
+
+        </button>
+
+        }
+
+    </div>
+
+    <!-- ================= KPI ================= -->
+
+    <div class="kpi-container">
+
+        <div class="kpi-card primary">
+
+            <div class="icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+            <div>
+
+                <small>Total ventes</small>
+
+                <h3>
+                    {{ getTotalActuel() | number }}
+                    <span>BIF</span>
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="kpi-card success">
+
+            <div class="icon">
+                <i class="bi bi-cart-fill"></i>
+            </div>
+
+            <div>
+
+                <small>Ventes enregistrées</small>
+
+                <h3>{{ ventes().length }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="kpi-card warning">
+
+            <div class="icon">
+                <i class="bi bi-funnel-fill"></i>
+            </div>
+
+            <div>
+
+                <small>Filtre actif</small>
+
+                <h3>{{ typeFiltre }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= FILTRES ================= -->
+
+    <div class="filter-card">
+
+        <div class="filter-header">
+            <i class="bi bi-funnel"></i>
+            <span>Filtres de recherche</span>
+        </div>
+
+        <div class="filter-content">
+
+            <div class="filter-group">
+
+                <label>Filtrer par</label>
+
+                <select
+                    [(ngModel)]="typeFiltre"
+                    (change)="surChangementFiltre()">
+
+                    <option value="toutes">Toutes les ventes</option>
+                    <option value="aujourdhui">Aujourd'hui</option>
+                    <option value="semaine">Cette semaine</option>
+                    <option value="mois">Par mois</option>
+                    <option value="annee">Par année</option>
+                    <option value="periode">Par période</option>
+
+                </select>
+
+            </div>
+
+            @if(typeFiltre=='mois') {
+
+            <div class="filter-group">
+                <label>Année</label>
+                <input type="number" [(ngModel)]="annee" placeholder="2026">
+            </div>
+
+            <div class="filter-group">
+                <label>Mois</label>
+                <input type="number" [(ngModel)]="mois" placeholder="7">
+            </div>
+
+            }
+
+            @if(typeFiltre=='annee') {
+
+            <div class="filter-group">
+                <label>Année</label>
+                <input type="number" [(ngModel)]="annee">
+            </div>
+
+            }
+
+            @if(typeFiltre=='periode') {
+
+            <div class="filter-group">
+                <label>Date début</label>
+                <input type="date" [(ngModel)]="dateDebut">
+            </div>
+
+            <div class="filter-group">
+                <label>Date fin</label>
+                <input type="date" [(ngModel)]="dateFin">
+            </div>
+
+            }
+
+            <div class="filter-buttons">
+
+                <button
+                    class="btn btn-primary"
+                    (click)="executerRecherche()">
+
+                    <i class="bi bi-search me-2"></i>
+                    Rechercher
+
+                </button>
+
+                <button
+                    class="btn btn-outline-secondary"
+                    (click)="reinitialiserFiltres()">
+
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Réinitialiser
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= TABLE ================= -->
+
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <h5>
+                <i class="bi bi-table me-2"></i>
+                Liste des ventes
+            </h5>
+
+            <span>
+                {{ ventes().length }} vente(s)
+            </span>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="finance-table">
+
+                <thead>
+
+                    <tr>
+                        <th>N°</th>
+                        <th>Produit</th>
+                        <th>Qté</th>
+                        <th>P.U</th>
+                        <th>Rabais</th>
+                        <th>Type</th>
+                        <th>Total</th>
+                        <th>Client</th>
+                        <th>Date</th>
+
+                        @if(authService.canUpdate('VENTE') || authService.canDelete('VENTE')) {
+                        <th>Actions</th>
+                        }
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for(vente of ventes(); track vente.id) {
+
+                    <tr>
+
+                        <td>{{ vente.numeroVente }}</td>
+
+                        <td><strong>{{ vente.nomProduit }}</strong></td>
+
+                        <td>{{ vente.quantiteVendue }}</td>
+
+                        <td>{{ vente.prixVenteUnitaire | number }} BIF</td>
+
+                        <td>{{ vente.rabais }}</td>
+
+                        <td>
+
+                            @if(vente.typeRabais=='POURCENTAGE') {
+                                <span class="badge bg-warning">%</span>
+                            } @else {
+                                <span class="badge bg-info">Montant</span>
+                            }
+
+                        </td>
+
+                        <td class="fw-bold text-success">
+                            {{ vente.montantTotal | number }} BIF
+                        </td>
+
+                        <td>{{ vente.nomClient }}</td>
+
+                        <td>{{ vente.dateVente | date:'dd/MM/yyyy HH:mm' }}</td>
+
+                        @if(authService.canUpdate('VENTE') || authService.canDelete('VENTE')) {
+
+                        <td class="actions">
+
+                            @if(authService.canUpdate('VENTE')) {
+                            <button
+                                class="btn-action edit"
+                                (click)="openEditModal(vente)">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            }
+
+                            @if(authService.canDelete('VENTE')) {
+                            <button
+                                class="btn-action delete"
+                                (click)="deleteVente(vente.id!)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            }
+
+                        </td>
+
+                        }
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= MODAL ================= -->
+
+@if(showModal) {
+
+<div class="modal-overlay">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h3>
+                {{ isEditing ? 'Modifier la vente' : 'Nouvelle vente' }}
+            </h3>
+
+            <button class="close-btn" (click)="closeModal()">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <!-- Produit -->
+            <div class="form-group">
+
+                <label>Produit</label>
+
+                <select
+                    [(ngModel)]="currentVente.produitId"
+                    (change)="surChangementProduit()">
+
+                    <option [value]="0" disabled>
+                        -- Choisir un produit --
+                    </option>
+
+                    @for(p of produits(); track p.id) {
+                    <option [value]="p.id">
+                        {{ p.nom }} ({{ p.code }})
+                    </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <!-- Numéro -->
+            <div class="form-group">
+                <label>Numéro vente</label>
+                <input type="number" [(ngModel)]="currentVente.numeroVente">
+            </div>
+
+            <!-- Produit sélectionné -->
+            <div class="form-group">
+                <label>Produit sélectionné</label>
+                <input type="text" [value]="currentVente.nomProduit" readonly>
+            </div>
+
+            <!-- Quantité -->
+            <div class="form-group">
+                <label>Quantité</label>
+                <input type="number"
+                       [(ngModel)]="currentVente.quantiteVendue"
+                       (input)="calculerMontant()">
+            </div>
+
+            <!-- Prix -->
+            <div class="form-group">
+                <label>Prix unitaire</label>
+                <input type="number"
+                       [(ngModel)]="currentVente.prixVenteUnitaire"
+                       (input)="calculerMontant()">
+            </div>
+
+            <!-- Rabais -->
+            <div class="form-group">
+                <label>Rabais</label>
+                <input type="number"
+                       [(ngModel)]="currentVente.rabais"
+                       (input)="calculerMontant()">
+            </div>
+
+            <!-- Type -->
+            <div class="form-group">
+                <label>Type de rabais</label>
+                <select [(ngModel)]="currentVente.typeRabais"
+                        (change)="calculerMontant()">
+
+                    <option value="MONTANT">Montant</option>
+                    <option value="POURCENTAGE">Pourcentage</option>
+
+                </select>
+            </div>
+
+            <!-- Total -->
+            <div class="form-group">
+                <label>Total</label>
+                <input type="number" [value]="currentVente.montantTotal" readonly>
+            </div>
+
+            <!-- Client -->
+            <div class="form-group">
+                <label>Client</label>
+                <input type="text" [(ngModel)]="currentVente.nomClient">
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button class="btn btn-secondary" (click)="closeModal()">
+                Annuler
+            </button>
+
+            <button class="btn btn-success" (click)="saveVente()">
+                {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}

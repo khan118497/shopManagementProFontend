@@ -1,0 +1,149 @@
+<!-- ==========================================
+            PAGE HEADER
+=========================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <h2>
+            <i class="bi bi-gear-fill me-2"></i>
+            Paramètres du compte
+        </h2>
+
+        <p class="page-subtitle">
+            Gérez vos informations personnelles et votre mot de passe.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+            CONTENU
+=========================================== -->
+
+<div class="settings-content">
+
+    <!-- ================= PROFIL ================= -->
+
+    <div class="settings-card">
+
+        <div class="settings-card-header">
+
+            <h3>
+                <i class="bi bi-person-circle me-2"></i>
+                Informations personnelles
+            </h3>
+
+        </div>
+
+        <div class="settings-card-body">
+
+            <div class="form-group">
+
+                <label>Nom</label>
+
+                <input
+                    type="text"
+                    [(ngModel)]="user!.nom"
+                    placeholder="Votre nom">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    [(ngModel)]="user!.email"
+                    placeholder="email@exemple.com">
+
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    class="btn btn-primary"
+                    (click)="updateProfile()">
+
+                    <i class="bi bi-check-circle me-2"></i>
+
+                    Sauvegarder
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= MOT DE PASSE ================= -->
+
+    <div class="settings-card">
+
+        <div class="settings-card-header">
+
+            <h3>
+                <i class="bi bi-key me-2"></i>
+                Changer mot de passe
+            </h3>
+
+        </div>
+
+        <div class="settings-card-body">
+
+            <div class="form-group">
+
+                <label>Ancien mot de passe</label>
+
+                <input
+                    type="password"
+                    [(ngModel)]="oldPassword"
+                    placeholder="Ancien mot de passe">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Nouveau mot de passe</label>
+
+                <input
+                    type="password"
+                    [(ngModel)]="newPassword"
+                    placeholder="Nouveau mot de passe">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Confirmer mot de passe</label>
+
+                <input
+                    type="password"
+                    [(ngModel)]="confirmPassword"
+                    placeholder="Confirmer le mot de passe">
+
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    class="btn btn-warning"
+                    (click)="changePassword()">
+
+                    <i class="bi bi-key me-2"></i>
+
+                    Modifier mot de passe
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

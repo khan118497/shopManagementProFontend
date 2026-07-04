@@ -1,1 +1,80 @@
-/* You can add global styles to this file, and also import other style files */
+
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+/* =========================
+   TOAST CONTAINER (CENTRÉ)
+========================= */
+
+.toast-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 99999;
+  width: auto;
+  align-items: center;
+  pointer-events: none; /* important pour ne pas bloquer les clics */
+}
+
+/* =========================
+   TOAST BASE
+========================= */
+
+.toast {
+  min-width: 280px;
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: slideIn 0.25s ease;
+  text-align: center;
+  pointer-events: auto;
+}
+
+/* TYPES */
+.toast.success { background: #2ecc71; }
+.toast.error   { background: #e74c3c; }
+.toast.info    { background: #3498db; }
+.toast.warning { background: #f39c12; }
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 600px) {
+
+  .toast-container {
+    top: 10px;
+    left: 0;
+    transform: none;
+    width: 100%;
+    padding: 0 10px;
+  }
+
+  .toast {
+    width: 100%;
+    max-width: 100%;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,79 @@
+
+<div class="dashboard">
+
+    <!-- HEADER LIVE -->
+    <div class="page-header">
+
+        <h2>📊 Tableau de bord</h2>
+
+        <button class="btn-refresh" (click)="refresh()">
+            🔄 Actualiser
+        </button>
+
+    </div>
+
+    <!-- ERROR -->
+    @if(error()){
+        <div class="error-box">
+            ⚠️ {{ error() }}
+        </div>
+    }
+
+    <!-- LOADING -->
+    @if(loading()){
+        <div class="loading">
+            <div class="spinner"></div>
+            Chargement des données...
+        </div>
+    }
+
+    <!-- KPI -->
+    @if(!loading() && stats()) {
+
+    <div class="kpi-container">
+
+        <div class="kpi-card">
+            <h4>Total produits</h4>
+            <p>{{ stats()!.totalProduits | number }}</p>
+        </div>
+
+        <div class="kpi-card">
+            <h4>Stock disponible</h4>
+            <p>{{ stats()!.stockDisponible | number }}</p>
+        </div>
+
+        <div class="kpi-card alert">
+            <h4>Rupture stock</h4>
+            <p>{{ stats()!.produitsRupture | number }}</p>
+        </div>
+
+        <div class="kpi-card">
+            <h4>Ventes</h4>
+            <p>{{ stats()!.totalVentes | number }} BIF</p>
+        </div>
+
+        <div class="kpi-card">
+            <h4>Achats</h4>
+            <p>{{ stats()!.totalAchats | number }} BIF</p>
+        </div>
+
+        <div class="kpi-card">
+            <h4>Dépenses</h4>
+            <p>{{ stats()!.totalDepenses | number }} BIF</p>
+        </div>
+
+        <div class="kpi-card success">
+            <h4>Bénéfice</h4>
+            <p>{{ stats()!.beneficeGlobal | number }} BIF</p>
+        </div>
+
+        <div class="kpi-card danger">
+            <h4>Perte</h4>
+            <p>{{ stats()!.perteGlobale | number }} BIF</p>
+        </div>
+
+    </div>
+
+    }
+
+</div>

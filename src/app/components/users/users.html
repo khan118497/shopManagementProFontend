@@ -1,0 +1,653 @@
+<!-- ==========================================
+            PAGE HEADER
+=========================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <h2>
+            <i class="bi bi-people-fill me-2"></i>
+            Gestion des utilisateurs
+        </h2>
+
+        <p class="page-subtitle">
+            Gérez les utilisateurs et leurs permissions.
+        </p>
+
+    </div>
+
+    @if (authService.canCreate('UTILISATEUR')) {
+
+    <button
+        class="btn btn-primary btn-add"
+        (click)="openAddModal()">
+
+        <i class="bi bi-person-plus me-2"></i>
+
+        Ajouter un utilisateur
+
+    </button>
+
+    }
+
+</div>
+
+<!-- ==========================================
+            STATISTIQUES
+=========================================== -->
+
+<div class="kpi-container">
+
+    <div class="kpi-card primary">
+
+        <div class="icon">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <div>
+
+            <small>Utilisateurs</small>
+
+            <h3>{{ users().length }}</h3>
+
+        </div>
+
+    </div>
+
+    <div class="kpi-card success">
+
+        <div class="icon">
+            <i class="bi bi-person-check"></i>
+        </div>
+
+        <div>
+
+            <small>Administrateurs</small>
+
+            <h3>{{ getAdminCount() }}</h3>
+
+        </div>
+
+    </div>
+
+    <div class="kpi-card warning">
+
+        <div class="icon">
+            <i class="bi bi-person-gear"></i>
+        </div>
+
+        <div>
+
+            <small>Employés</small>
+
+            <h3>{{ getEmployeeCount() }}</h3>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+            TABLEAU
+=========================================== -->
+
+<div class="table-card">
+
+    <div class="table-header">
+
+        <h5>
+
+            <i class="bi bi-table me-2"></i>
+
+            Liste des utilisateurs
+
+        </h5>
+
+        <span>
+
+            {{ users().length }} utilisateur(s)
+
+        </span>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="finance-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Nom</th>
+
+                    <th>Email</th>
+
+                    <th>Rôle</th>
+
+                    @if(authService.canUpdate('UTILISATEUR') || authService.canDelete('UTILISATEUR')){
+
+                    <th>Actions</th>
+
+                    }
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @for(user of users(); track user.id){
+
+                <tr>
+
+                    <td>{{ user.id }}</td>
+
+                    <td class="fw-bold">{{ user.nom }}</td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+
+                        <span class="badge" [ngClass]="{
+                            'bg-primary': user.role === 'ADMIN_GERANT',
+                            'bg-success': user.role === 'EMPLOYE',
+                        }">
+
+                            {{ user.role }}
+
+                        </span>
+
+                    </td>
+
+                    @if(authService.canUpdate('UTILISATEUR') || authService.canDelete('UTILISATEUR')){
+
+                    <td class="actions">
+
+                        @if(authService.canUpdate('UTILISATEUR')){
+
+                        <button
+                            class="btn-action edit"
+                            (click)="openEditModal(user)"
+                            title="Modifier">
+
+                            <i class="bi bi-pencil-square"></i>
+
+                        </button>
+
+                        }
+
+                        @if(authService.canDelete('UTILISATEUR')){
+
+                        <button
+                            class="btn-action delete"
+                            (click)="deleteUser(user.id!)"
+                            title="Supprimer">
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+                        }
+
+                        @if(user.role === 'EMPLOYE' && authService.canUpdate('UTILISATEUR')){
+
+                        <button
+                            class="btn-action permissions"
+                            (click)="openPermissions(user)"
+                            title="Permissions">
+
+                            <i class="bi bi-shield-lock"></i>
+
+                        </button>
+
+                        }
+
+                        @if(authService.isAdmin()){
+
+                        <button
+                            class="btn-action password"
+                            (click)="openPasswordModal(user)"
+                            title="Mot de passe">
+
+                            <i class="bi bi-key"></i>
+
+                        </button>
+
+                        }
+
+                    </td>
+
+                    }
+
+                </tr>
+
+                }
+
+                @if(users().length == 0){
+
+                <tr>
+
+                    <td colspan="5" class="text-center py-5">
+
+                        <i class="bi bi-people fs-1 text-secondary"></i>
+
+                        <br>
+
+                        Aucun utilisateur enregistré
+
+                    </td>
+
+                </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+            MODAL UTILISATEUR
+=========================================== -->
+
+@if(showModal){
+
+<div class="modal-overlay">
+
+    <div class="modal-box">
+
+        <!-- HEADER -->
+        <div class="modal-header">
+
+            <h3>
+
+                <i class="bi bi-person-gear me-2"></i>
+
+                {{ isEditing ? 'Modifier un utilisateur' : 'Ajouter un utilisateur' }}
+
+            </h3>
+
+            <button
+                class="close-btn"
+                (click)="closeModal()">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="modal-body">
+
+            <!-- Nom -->
+            <div class="form-group">
+
+                <label>Nom</label>
+
+                <input
+                    type="text"
+                    [(ngModel)]="currentUser.nom"
+                    placeholder="Nom de l'utilisateur">
+
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    [(ngModel)]="currentUser.email"
+                    placeholder="email@exemple.com">
+
+            </div>
+
+            <!-- Mot de passe (uniquement si ajout) -->
+            @if(!isEditing){
+
+            <div class="form-group">
+
+                <label>Mot de passe</label>
+
+                <input
+                    type="password"
+                    [(ngModel)]="currentUser.password"
+                    placeholder="Mot de passe">
+
+            </div>
+
+            }
+
+            <!-- Rôle -->
+            <div class="form-group">
+
+                <label>Rôle</label>
+
+                <select [(ngModel)]="currentUser.role">
+
+                    @for(role of roles; track role){
+
+                    <option [value]="role">
+                        {{ role }}
+                    </option>
+
+                    }
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="modal-footer">
+
+            <button
+                class="btn btn-success"
+                (click)="saveUser()">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {{ isEditing ? 'Modifier' : 'Ajouter' }}
+
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                (click)="closeModal()">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Annuler
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}
+
+<!-- ==========================================
+            MODAL PERMISSIONS
+=========================================== -->
+
+@if(showPermissionModal){
+
+<div class="modal-overlay">
+
+    <div class="modal-box modal-permission">
+
+        <!-- HEADER -->
+        <div class="modal-header">
+
+            <h3>
+
+                <i class="bi bi-shield-lock me-2"></i>
+
+                Permissions de {{ selectedUser?.nom }}
+
+            </h3>
+
+            <button
+                class="close-btn"
+                (click)="closePermissionModal()">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="modal-body">
+
+            <!-- Toolbar -->
+            <div class="permission-toolbar">
+
+                <button
+                    class="btn btn-success btn-sm"
+                    (click)="grantAllPermissions()">
+
+                    <i class="bi bi-check-all me-1"></i>
+
+                    Tout autoriser
+
+                </button>
+
+                <button
+                    class="btn btn-info btn-sm"
+                    (click)="grantReadOnly()">
+
+                    <i class="bi bi-eye me-1"></i>
+
+                    Lecture seule
+
+                </button>
+
+                <button
+                    class="btn btn-danger btn-sm"
+                    (click)="revokeAllPermissions()">
+
+                    <i class="bi bi-x-circle me-1"></i>
+
+                    Tout retirer
+
+                </button>
+
+            </div>
+
+            <!-- Tableau des permissions -->
+            <div class="table-wrapper permission-table-wrapper">
+
+                <table class="permission-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Module</th>
+
+                            <th>Lire</th>
+
+                            <th>Créer</th>
+
+                            <th>Modifier</th>
+
+                            <th>Supprimer</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for(perm of currentPermissions; track perm.module){
+
+                        <tr>
+
+                            <td class="fw-bold">{{ perm.module }}</td>
+
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="perm.canRead"
+                                    (change)="onReadChange(perm)"
+                                    [disabled]="perm.module === 'DASHBOARD'">
+                            </td>
+
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="perm.canCreate"
+                                    (change)="onActionChange(perm)"
+                                    [disabled]="perm.module === 'DASHBOARD'">
+                            </td>
+
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="perm.canUpdate"
+                                    (change)="onActionChange(perm)"
+                                    [disabled]="perm.module === 'DASHBOARD'">
+                            </td>
+
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="perm.canDelete"
+                                    (change)="onActionChange(perm)"
+                                    [disabled]="perm.module === 'DASHBOARD'">
+                            </td>
+
+                        </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="modal-footer">
+
+            <button
+                class="btn btn-success"
+                (click)="savePermissions()">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Enregistrer
+
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                (click)="closePermissionModal()">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Fermer
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}
+
+<!-- ==========================================
+            MODAL MOT DE PASSE
+=========================================== -->
+
+@if(showPasswordModal){
+
+<div class="modal-overlay">
+
+    <div class="modal-box">
+
+        <!-- HEADER -->
+        <div class="modal-header">
+
+            <h3>
+
+                <i class="bi bi-key me-2"></i>
+
+                Changer le mot de passe
+
+            </h3>
+
+            <button
+                class="close-btn"
+                (click)="closePasswordModal()">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="modal-body">
+
+            <p class="text-muted mb-3">
+
+                Utilisateur :
+
+                <strong>{{ selectedPasswordUser?.nom }}</strong>
+
+            </p>
+
+            <div class="form-group">
+
+                <label>Nouveau mot de passe</label>
+
+                <input
+                    type="password"
+                    [(ngModel)]="newPassword"
+                    placeholder="Nouveau mot de passe">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Confirmation</label>
+
+                <input
+                    type="password"
+                    [(ngModel)]="confirmPassword"
+                    placeholder="Confirmer le mot de passe">
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="modal-footer">
+
+            <button
+                class="btn btn-success"
+                (click)="changePassword()">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Enregistrer
+
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                (click)="closePasswordModal()">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Annuler
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}

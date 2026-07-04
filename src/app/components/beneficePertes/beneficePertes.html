@@ -1,0 +1,222 @@
+<!-- ==========================================
+            PAGE HEADER
+=========================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <h2>
+            <i class="bi bi-graph-up-arrow me-2"></i>
+            Bénéfices &amp; Pertes
+        </h2>
+
+        <p class="page-subtitle">
+            Analysez les performances financières de votre activité.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+            KPI
+=========================================== -->
+
+<div class="kpi-container">
+
+    <div class="kpi-card kpi-benefice">
+
+        <div class="icon">
+            <i class="bi bi-arrow-up-circle"></i>
+        </div>
+
+        <div>
+
+            <h4>Bénéfice {{ typeFiltre }}</h4>
+
+            <p>{{ benefice() | number }} BIF</p>
+
+        </div>
+
+    </div>
+
+    <div class="kpi-card kpi-perte">
+
+        <div class="icon">
+            <i class="bi bi-arrow-down-circle"></i>
+        </div>
+
+        <div>
+
+            <h4>Perte {{ typeFiltre }}</h4>
+
+            <p>{{ perte() | number }} BIF</p>
+
+        </div>
+
+    </div>
+
+    <div class="kpi-card">
+
+        <div class="icon">
+            <i class="bi bi-calculator"></i>
+        </div>
+
+        <div>
+
+            <h4>Résultat net</h4>
+
+            <p [class.positif]="(benefice() - perte()) >= 0"
+               [class.negatif]="(benefice() - perte()) < 0">
+                {{ (benefice() - perte()) | number }} BIF
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+            FILTRES
+=========================================== -->
+
+<div class="filter-card">
+
+    <div class="filter-header">
+
+        <i class="bi bi-funnel"></i>
+
+        <span>Filtres de recherche</span>
+
+    </div>
+
+    <div class="filter-content">
+
+        <div class="filter-group">
+
+            <label>Filtrer par</label>
+
+            <select
+                [(ngModel)]="typeFiltre"
+                (change)="surChangementFiltre()">
+
+                <option value="aujourdhui">
+                    Aujourd'hui
+                </option>
+
+                <option value="semaine">
+                    Cette semaine
+                </option>
+
+                <option value="mois">
+                    Par mois
+                </option>
+
+                <option value="annee">
+                    Par année
+                </option>
+
+                <option value="periode">
+                    Par période
+                </option>
+
+            </select>
+
+        </div>
+
+        @if(typeFiltre == 'mois'){
+
+        <div class="filter-group">
+
+            <label>Année</label>
+
+            <input
+                type="number"
+                [(ngModel)]="annee"
+                placeholder="2026">
+
+        </div>
+
+        <div class="filter-group">
+
+            <label>Mois</label>
+
+            <input
+                type="number"
+                [(ngModel)]="mois"
+                placeholder="6">
+
+        </div>
+
+        }
+
+        @if(typeFiltre == 'annee'){
+
+        <div class="filter-group">
+
+            <label>Année</label>
+
+            <input
+                type="number"
+                [(ngModel)]="annee">
+
+        </div>
+
+        }
+
+        @if(typeFiltre == 'periode'){
+
+        <div class="filter-group">
+
+            <label>Date début</label>
+
+            <input
+                type="date"
+                [(ngModel)]="dateDebut">
+
+        </div>
+
+        <div class="filter-group">
+
+            <label>Date fin</label>
+
+            <input
+                type="date"
+                [(ngModel)]="dateFin">
+
+        </div>
+
+        }
+
+        <div class="filter-buttons">
+
+            <button
+                class="btn btn-primary"
+                [disabled]="typeFiltre !== 'mois'
+                         && typeFiltre !== 'annee'
+                         && typeFiltre !== 'periode'"
+                (click)="executerRecherche()">
+
+                <i class="bi bi-search me-2"></i>
+
+                Rechercher
+
+            </button>
+
+            <button
+                class="btn btn-outline-secondary"
+                (click)="reinitialiserFiltres()">
+
+                <i class="bi bi-arrow-clockwise me-2"></i>
+
+                Réinitialiser
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,321 @@
+
+<div class="layout">
+
+    <!-- ================= NOTIFICATIONS ================= -->
+    <app-notifications></app-notifications>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+
+        <!-- LEFT -->
+        <div class="navbar-left">
+
+            <button class="hamburger"
+                    (click)="toggleSidebar()">
+
+                <i class="bi bi-list fs-3"></i>
+
+            </button>
+
+            <div class="logo">
+
+                <i class="bi bi-shop me-2"></i>
+
+                <span>Gestion Boutique</span>
+
+            </div>
+
+        </div>
+
+        <!-- CENTER SEARCH -->
+        <div class="navbar-center d-none d-md-flex">
+
+            <!-- <div class="search-box">
+
+                <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                class="form-control"
+                placeholder="Rechercher produit, vente..."
+                [(ngModel)]="searchText"
+                (input)="onSearch()" />
+
+            </div> -->
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="navbar-right">
+
+            <!-- NOTIFICATIONS -->
+            <!-- <button class="nav-icon">
+
+                <i class="bi bi-bell"></i>
+
+                <span class="badge bg-danger">3</span>
+
+            </button> -->
+
+            <!-- DARK MODE -->
+            <!-- <button class="nav-icon" (click)="toggleDarkMode()">
+
+                <i class="bi" [class.bi-moon]="!darkMode"
+                            [class.bi-sun]="darkMode"></i>
+
+            </button> -->
+
+            <!-- USER -->
+            <div class="dropdown">
+
+                <button class="user-btn dropdown-toggle"
+                        data-bs-toggle="dropdown">
+
+                    <div class="avatar">
+
+                        {{ authService.currentUser()?.nom?.charAt(0) }}
+
+                    </div>
+
+                    <div class="user-info d-none d-lg-block">
+
+                        <strong>
+
+                            {{ authService.currentUser()?.nom }}
+
+                        </strong>
+                    @if(isAdmin()){
+                        <small>Admin</small>
+                    }
+                    @else {
+                         <small>Employer</small>
+                    }
+
+                    </div>
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+
+                    <li>
+                        <a class="dropdown-item">
+                            <i class="bi bi-person me-2"></i>
+                            Mon profil
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item">
+                            <i class="bi bi-key me-2"></i>
+                            Mot de passe
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           routerLink="settings">
+                            <i class="bi bi-gear me-2"></i>
+                            Paramètres
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <button class="dropdown-item text-danger"
+                                (click)="logout()">
+
+                            <i class="bi bi-box-arrow-right me-2"></i>
+                            Déconnexion
+
+                        </button>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- ================= OVERLAY MOBILE ================= -->
+    @if(sidebarOpen){
+        <div class="overlay"
+             (click)="closeSidebar()"></div>
+    }
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="content">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar"
+               [class.open]="sidebarOpen"
+               [class.collapsed]="sidebarCollapsed">
+
+            <!-- DASHBOARD -->
+            @if(canRead('DASHBOARD')){
+            <a routerLink="dashboard"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-speedometer2"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Dashboard
+                </span>
+
+            </a>
+            }
+
+            <!-- PRODUITS -->
+            @if(canRead('PRODUIT')){
+            <a routerLink="produits"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-box-seam"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Produits
+                </span>
+
+            </a>
+            }
+
+            <!-- ACHATS -->
+            @if(canRead('ACHAT')){
+            <a routerLink="achats"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-bag-check"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Achats
+                </span>
+
+            </a>
+            }
+
+            <!-- VENTES -->
+            @if(canRead('VENTE')){
+            <a routerLink="ventes"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-cart-check"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Ventes
+                </span>
+
+            </a>
+            }
+
+            <!-- DEPENSES -->
+            @if(canRead('DEPENSE')){
+            <a routerLink="depenses"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-cash-stack"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Dépenses
+                </span>
+
+            </a>
+            }
+
+            <!-- BENEFICES -->
+            @if(canRead('BENEFICE')){
+            <a routerLink="beneficesPertes"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-graph-up"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Finacnce
+                </span>
+
+            </a>
+            }
+
+            <!-- UTILISATEURS -->
+            @if(canRead('UTILISATEUR')){
+            <a routerLink="users"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-people"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Utilisateurs
+                </span>
+
+            </a>
+            }
+
+            <!-- SETTINGS -->
+            @if(authService.isLoggedIn()){
+            <a routerLink="settings"
+               routerLinkActive="active"
+               (click)="closeSidebar()">
+
+                <span class="icon">
+                    <i class="bi bi-gear"></i>
+                </span>
+
+                <span class="label"
+                      [class.hide]="sidebarCollapsed">
+                    Paramètres
+                </span>
+
+            </a>
+            }
+
+            <!-- FOOTER SIDEBAR -->
+            <div class="sidebar-footer">
+
+
+                <h3>ShPro</h3>
+                <small>Version 2.0</small>
+                <small>© 2026</small>
+
+            </div>
+
+        </aside>
+
+        <!-- ================= PAGE ================= -->
+        <main class="page">
+
+            <router-outlet></router-outlet>
+
+        </main>
+
+    </div>
+
+</div>

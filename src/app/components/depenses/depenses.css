@@ -1,0 +1,880 @@
+/*==================================================
+=            GLOBAL DÉPENSES
+==================================================*/
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ==========================================
+   CONTENEUR PRINCIPAL - OCCUPE TOUTE LA HAUTEUR
+   ========================================== */
+
+.depense-page {
+    display: flex;
+    border-top-left-radius: 25px;
+    flex-direction: column;
+    height: 100vh;           /* ← occupe toute la hauteur de l'écran */
+    max-height: 100vh;
+    overflow: hidden;        /* ← empêche le scroll de la page */
+    padding: 20px;
+    color: #e2e8f0;
+    background: radial-gradient(ellipse at top left, #111b2e, #0b1120);
+}
+
+/* ==========================================
+   HEADER - NE RÉTRÉCIT PAS
+========================================== */
+
+.page-header {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 24px;
+    border-radius: 18px;
+    background: rgba(30, 41, 59, .55);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+}
+
+.page-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin: 0;
+}
+
+.page-header h2 i {
+    margin-right: 8px;
+}
+
+.page-subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* ==========================================
+   BOUTONS
+========================================== */
+
+.btn {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.btn-secondary {
+    background: #475569;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #334155;
+}
+
+.btn-outline-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-add {
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   KPI - NE RÉTRÉCIT PAS
+========================================== */
+
+.kpi-container {
+    flex-shrink: 0;
+    margin-top: 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.kpi-card {
+    background: #1e293b;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+    transition: .25s;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+}
+
+.kpi-card .icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 28px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.kpi-card h4 {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 500;
+}
+
+.kpi-card p {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.kpi-card:nth-child(1) p {
+    color: #38bdf8;
+}
+
+.kpi-card:nth-child(2) p {
+    color: #22c55e;
+}
+
+.kpi-card:nth-child(3) p {
+    color: #f59e0b;
+}
+
+/* ==========================================
+   FILTRES - NE RÉTRÉCIT PAS
+========================================== */
+
+.filter-card {
+    flex-shrink: 0;
+    background: #1e293b;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+    margin-bottom: 18px;
+}
+
+.filter-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.filter-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group label {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.filter-group input,
+.filter-group select {
+    height: 45px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 0 14px;
+    outline: none;
+    transition: .2s;
+    background: #0f172a;
+    color: white;
+    font-size: 13px;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .15);
+}
+
+.filter-group input::placeholder {
+    color: #64748b;
+}
+
+.filter-buttons {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-buttons .btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 10px 18px;
+}
+
+/* ==========================================
+   TABLEAU - PREND TOUT L'ESPACE RESTANT
+========================================== */
+
+.table-card {
+    flex: 1;                /* ← prend tout l'espace restant */
+    display: flex;
+    flex-direction: column;
+    min-height: 0;           /* ← important pour que flex fonctionne */
+    background: #1e293b;
+    border-radius: 18px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+    overflow: hidden;
+}
+
+.table-header {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.table-header h5 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.table-header h5 i {
+    margin-right: 8px;
+}
+
+.table-header span {
+    background: rgba(37, 99, 235, .2);
+    color: #60a5fa;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.table-wrapper {
+    flex: 1;                /* ← prend tout l'espace restant dans .table-card */
+    overflow-y: auto;       /* ← défilement vertical uniquement */
+    overflow-x: auto;       /* ← défilement horizontal si nécessaire */
+    min-height: 0;
+}
+
+.table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 20px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+/* ==========================================
+   TABLE
+========================================== */
+
+.finance-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.finance-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #0f172a;
+}
+
+.finance-table th {
+    padding: 12px 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #cbd5e1;
+    text-align: left;
+    border-bottom: 2px solid #334155;
+    white-space: nowrap;
+}
+
+.finance-table td {
+    padding: 10px;
+    font-size: 13px;
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+    white-space: nowrap;
+}
+
+.finance-table tbody tr {
+    transition: .25s;
+}
+
+.finance-table tbody tr:hover {
+    background: rgba(37, 99, 235, .08);
+}
+
+/* COLONNES */
+.finance-table th:nth-child(1),
+.finance-table td:nth-child(1) {
+    width: 70px;
+    text-align: center;
+}
+
+.finance-table th:nth-child(2),
+.finance-table td:nth-child(2) {
+    width: 240px;
+}
+
+.finance-table th:nth-child(3),
+.finance-table td:nth-child(3) {
+    width: 170px;
+}
+
+.finance-table th:nth-child(4),
+.finance-table td:nth-child(4) {
+    width: 150px;
+    text-align: right;
+}
+
+.finance-table th:nth-child(5),
+.finance-table td:nth-child(5) {
+    width: 150px;
+}
+
+.finance-table th:last-child,
+.finance-table td:last-child {
+    width: 120px;
+    text-align: center;
+}
+
+.title {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.amount {
+    color: #22c55e;
+    font-weight: 700;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(59, 130, 246, .15);
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(59, 130, 246, .25);
+}
+
+/* ==========================================
+   ACTIONS
+========================================== */
+
+.actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-action {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .25s;
+    color: #ffffff;
+}
+
+.btn-action i {
+    font-size: 15px;
+}
+
+.btn-action.edit {
+    background: #f59e0b;
+}
+
+.btn-action.edit:hover {
+    background: #d97706;
+    transform: translateY(-2px);
+}
+
+.btn-action.delete {
+    background: #ef4444;
+}
+
+.btn-action.delete:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   MODAL
+========================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+    animation: fadeIn .25s ease;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 560px;
+    background: #1e293b;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, .35);
+    animation: slideUp .25s ease;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+}
+
+/* MODAL HEADER */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    background: #0f172a;
+    border-bottom: 1px solid #334155;
+    flex-shrink: 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.modal-header h3 i {
+    margin-right: 8px;
+}
+
+.close-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    cursor: pointer;
+    transition: .25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-btn:hover {
+    background: #475569;
+}
+
+.close-btn i {
+    font-size: 18px;
+    color: #cbd5e1;
+}
+
+/* MODAL BODY */
+.modal-body {
+    padding: 25px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    overflow-y: auto;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    height: 45px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 0 14px;
+    outline: none;
+    transition: .2s;
+    background: #0f172a;
+    color: white;
+    font-size: 14px;
+}
+
+.form-group textarea {
+    height: auto;
+    padding: 11px 14px;
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+.form-group input[readonly] {
+    background: #233044;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.form-group:last-child {
+    grid-column: 1 / -1;
+}
+
+/* MODAL FOOTER */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 25px;
+    border-top: 1px solid #334155;
+    background: #0f172a;
+    flex-shrink: 0;
+}
+
+.modal-footer .btn {
+    min-width: 150px;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border: none;
+    cursor: pointer;
+    transition: .25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.modal-footer .btn-success {
+    background: #22c55e;
+    color: white;
+}
+
+.modal-footer .btn-success:hover {
+    background: #16a34a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(34, 197, 94, .3);
+}
+
+.modal-footer .btn-secondary {
+    background: #475569;
+    color: white;
+}
+
+.modal-footer .btn-secondary:hover {
+    background: #334155;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   ANIMATIONS
+========================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 992px) {
+    .kpi-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .depense-page {
+        padding: 15px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kpi-container {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-content {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .filter-buttons .btn {
+        width: 100%;
+    }
+
+    .finance-table {
+        min-width: 700px;
+    }
+
+    .modal-overlay {
+        padding: 10px;
+    }
+
+    .modal-box {
+        max-height: 100vh;
+        border-radius: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .modal-body {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        max-height: calc(100vh - 140px);
+    }
+
+    .modal-footer {
+        flex-direction: column-reverse;
+        padding: 15px 18px;
+    }
+
+    .modal-footer .btn {
+        width: 100%;
+        min-width: unset;
+    }
+
+    .modal-header {
+        padding: 16px 18px;
+    }
+
+    .modal-header h3 {
+        font-size: 18px;
+    }
+
+    .close-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    .depense-page {
+        padding: 10px;
+    }
+
+    .page-header {
+        padding: 14px 16px;
+    }
+
+    .page-header h2 {
+        font-size: 20px;
+    }
+
+    .kpi-card {
+        padding: 16px;
+    }
+
+    .kpi-card p {
+        font-size: 22px;
+    }
+
+    .kpi-card .icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
+
+    .filter-card {
+        padding: 16px;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        height: 40px;
+        font-size: 13px;
+    }
+
+    .finance-table {
+        min-width: 600px;
+    }
+
+    .modal-header {
+        padding: 14px 16px;
+    }
+
+    .modal-header h3 {
+        font-size: 16px;
+    }
+
+    .modal-body {
+        padding: 14px 16px;
+        gap: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+        height: 40px;
+        font-size: 13px;
+        padding: 0 12px;
+    }
+
+    .form-group textarea {
+        font-size: 13px;
+        padding: 9px 12px;
+        min-height: 60px;
+    }
+
+    .modal-footer {
+        padding: 12px 16px;
+    }
+
+    .modal-footer .btn {
+        height: 40px;
+        font-size: 13px;
+        padding: 8px 16px;
+    }
+
+    .close-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .close-btn i {
+        font-size: 14px;
+    }
+
+    .btn {
+        font-size: 13px;
+        padding: 8px 14px;
+    }
+
+    .table-header h5 {
+        font-size: 16px;
+    }
+}

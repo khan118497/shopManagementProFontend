@@ -1,0 +1,394 @@
+<!-- =========================================================
+    HEADER
+========================================================= -->
+
+<div class="page-header">
+
+    <div>
+
+        <h2>
+            <i class="bi bi-box-seam-fill me-2"></i>
+            Gestion des Produits
+        </h2>
+
+        <small>
+            Gérez les produits de votre boutique
+        </small>
+
+    </div>
+
+    @if(authService.canCreate('PRODUIT')){
+
+    <button
+        class="btn btn-primary"
+        (click)="openAddModal()">
+
+        <i class="bi bi-plus-circle me-2"></i>
+
+        Ajouter un produit
+
+    </button>
+
+    }
+
+</div>
+
+<!-- =========================================================
+    TOOLBAR
+========================================================= -->
+
+<div class="toolbar">
+
+    <div class="product-count">
+
+        <i class="bi bi-box-fill me-2"></i>
+
+        {{ produits().length }} produit(s)
+
+    </div>
+
+    <div class="right-tools">
+
+        <select
+            class="form-select"
+            [(ngModel)]="searchType">
+
+            <option value="nom">
+                Nom
+            </option>
+
+            <option value="categorie">
+                Catégorie
+            </option>
+
+            <option value="code">
+                Code
+            </option>
+
+        </select>
+
+        <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                class="form-control"
+                type="text"
+                placeholder="Rechercher un produit..."
+                [(ngModel)]="searchTerm"
+                (input)="search()">
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+    TABLE CARD
+========================================================= -->
+
+<div class="table-card">
+
+    <div class="table-scroll">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Code</th>
+
+                    <th>Nom</th>
+
+                    <th>Catégorie</th>
+
+                    <th>Description</th>
+
+                    <th>Achat</th>
+
+                    <th>Vente</th>
+
+                    <th>Stock</th>
+
+                    <th>Seuil</th>
+
+                    <th>Date</th>
+
+                    <th class="text-center">
+
+                        Actions
+
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let produit of produits()">
+
+                    <td>
+
+                        {{ produit.id }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-secondary">
+
+                            {{ produit.code }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <strong>
+
+                            {{ produit.nom }}
+
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                        {{ produit.categorie }}
+
+                    </td>
+
+                    <td>
+
+                        {{ produit.description }}
+
+                    </td>
+
+                    <td>
+
+                        {{ produit.prixAchat | number }}
+
+                    </td>
+
+                    <td>
+
+                        {{ produit.prixVente | number }}
+
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="badge"
+                            [ngClass]="{
+                                'bg-success': produit.quantiteStock > produit.seuilMinimalStock,
+                                'bg-warning text-dark': produit.quantiteStock <= produit.seuilMinimalStock && produit.quantiteStock > 0,
+                                'bg-danger': produit.quantiteStock == 0
+                            }">
+
+                            {{ produit.quantiteStock }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {{ produit.seuilMinimalStock }}
+
+                    </td>
+
+                    <td>
+
+                        {{ produit.dateAjout | date:'dd/MM/yyyy' }}
+
+                    </td>
+
+                    <td class="text-center">
+
+                        @if(authService.canUpdate('PRODUIT')){
+
+                        <button
+                            class="btn btn-warning btn-sm me-1"
+                            (click)="openEditModal(produit)">
+
+                            <i class="bi bi-pencil-square"></i>
+
+                        </button>
+
+                        }
+
+                        @if(authService.canDelete('PRODUIT')){
+
+                        <button
+                            class="btn btn-danger btn-sm"
+                            (click)="deleteProduit(produit.id!)">
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+                        }
+
+                    </td>
+
+                </tr>
+
+                @if(produits().length==0){
+
+                <tr>
+
+                    <td
+                        colspan="11"
+                        class="text-center py-5">
+
+                        <i class="bi bi-search fs-1 text-secondary"></i>
+
+                        <br>
+
+                        Aucun produit trouvé
+
+                    </td>
+
+                </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+<!-- =========================================================
+    MODAL - VERSION ACHAT
+========================================================= -->
+
+@if(showModal){
+
+<div class="modal-overlay">
+    <div class="modal-box">
+
+        <!-- ===== HEADER ===== -->
+        <div class="modal-header">
+            <h3>
+                <i class="bi bi-box-seam me-2"></i>
+                {{ isEditing ? 'Modifier le produit' : 'Ajouter un produit' }}
+            </h3>
+            <button class="close-btn" (click)="closeModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- ===== BODY ===== -->
+        <div class="modal-body">
+
+            <!-- Code -->
+            <div class="form-group">
+                <label>Code</label>
+                <input
+                    class="form-control"
+                    [(ngModel)]="currentProduit.code"
+                    name="code"
+                    required>
+            </div>
+
+            <!-- Nom -->
+            <div class="form-group">
+                <label>Nom</label>
+                <input
+                    class="form-control"
+                    [(ngModel)]="currentProduit.nom"
+                    name="nom"
+                    required>
+            </div>
+
+            <!-- Catégorie -->
+            <div class="form-group">
+                <label>Catégorie</label>
+                <input
+                    class="form-control"
+                    [(ngModel)]="currentProduit.categorie"
+                    name="categorie">
+            </div>
+
+            <!-- Stock -->
+            <div class="form-group">
+                <label>Stock</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    [(ngModel)]="currentProduit.quantiteStock"
+                    name="quantiteStock">
+            </div>
+
+            <!-- Prix Achat -->
+            <div class="form-group">
+                <label>Prix Achat</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    [(ngModel)]="currentProduit.prixAchat"
+                    name="prixAchat">
+            </div>
+
+            <!-- Prix Vente -->
+            <div class="form-group">
+                <label>Prix Vente</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    [(ngModel)]="currentProduit.prixVente"
+                    name="prixVente">
+            </div>
+
+            <!-- Seuil minimal -->
+            <div class="form-group">
+                <label>Seuil minimal</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    [(ngModel)]="currentProduit.seuilMinimalStock"
+                    name="seuilMinimalStock">
+            </div>
+
+            <!-- Description (prend toute la largeur) -->
+            <div class="form-group">
+                <label>Description</label>
+                <textarea
+                    rows="3"
+                    class="form-control"
+                    [(ngModel)]="currentProduit.description"
+                    name="description">
+                </textarea>
+            </div>
+
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="modal-footer">
+            <button
+                class="btn btn-secondary"
+                (click)="closeModal()">
+                <i class="bi bi-x-circle me-2"></i>
+                Annuler
+            </button>
+            <button
+                class="btn btn-success"
+                (click)="saveProduit()">
+                <i class="bi bi-check-circle me-2"></i>
+                {{ isEditing ? 'Mettre à jour' : 'Ajouter' }}
+            </button>
+        </div>
+
+    </div>
+</div>
+
+}

@@ -1,0 +1,602 @@
+<div class="achat-page">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-cart-check me-2"></i>
+                Gestion des Achats
+            </h2>
+
+            <p class="page-subtitle">
+                Gérez les achats des fournisseurs et le stock.
+            </p>
+
+        </div>
+
+        @if (authService.canCreate('ACHAT')) {
+
+        <button
+            class="btn btn-primary btn-add"
+            (click)="openAddModal()">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            Nouvel Achat
+
+        </button>
+
+        }
+
+    </div>
+
+    <!-- ================= KPI ================= -->
+
+    <div class="kpi-container">
+
+        <div class="kpi-card primary">
+
+            <div class="icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+            <div>
+
+                <small>Total actuel</small>
+
+                <h3>
+                    {{ getTotalActuel() | number }}
+                    <span>BIF</span>
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="kpi-card success">
+
+            <div class="icon">
+                <i class="bi bi-cart-fill"></i>
+            </div>
+
+            <div>
+
+                <small>Achats enregistrés</small>
+
+                <h3>{{ achats().length }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="kpi-card warning">
+
+            <div class="icon">
+                <i class="bi bi-funnel-fill"></i>
+            </div>
+
+            <div>
+
+                <small>Filtre actif</small>
+
+                <h3>{{ typeFiltre }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= FILTRES ================= -->
+
+    <div class="filter-card">
+
+        <div class="filter-header">
+
+            <i class="bi bi-funnel"></i>
+
+            <span>Filtres de recherche</span>
+
+        </div>
+
+        <div class="filter-content">
+
+            <div class="filter-group">
+
+                <label>Filtrer par</label>
+
+                <select
+                    [(ngModel)]="typeFiltre"
+                    (change)="surChangementFiltre()">
+
+                    <option value="toutes">
+                        Tous les achats
+                    </option>
+
+                    <option value="aujourdhui">
+                        Aujourd'hui
+                    </option>
+
+                    <option value="semaine">
+                        Cette semaine
+                    </option>
+
+                    <option value="mois">
+                        Par mois
+                    </option>
+
+                    <option value="annee">
+                        Par année
+                    </option>
+
+                    <option value="periode">
+                        Par période
+                    </option>
+
+                </select>
+
+            </div>
+
+            @if(typeFiltre=='mois'){
+
+            <div class="filter-group">
+
+                <label>Année</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="annee"
+                    placeholder="2026">
+
+            </div>
+
+            <div class="filter-group">
+
+                <label>Mois</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="mois"
+                    placeholder="6">
+
+            </div>
+
+            }
+
+            @if(typeFiltre=='annee'){
+
+            <div class="filter-group">
+
+                <label>Année</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="annee">
+
+            </div>
+
+            }
+
+            @if(typeFiltre=='periode'){
+
+            <div class="filter-group">
+
+                <label>Date début</label>
+
+                <input
+                    type="date"
+                    [(ngModel)]="dateDebut">
+
+            </div>
+
+            <div class="filter-group">
+
+                <label>Date fin</label>
+
+                <input
+                    type="date"
+                    [(ngModel)]="dateFin">
+
+            </div>
+
+            }
+
+            <div class="filter-buttons">
+
+                <button
+                    class="btn btn-primary"
+                    [disabled]="typeFiltre !== 'mois'
+                             && typeFiltre !== 'annee'
+                             && typeFiltre !== 'periode'"
+                    (click)="executerRecherche()">
+
+                    <i class="bi bi-search me-2"></i>
+
+                    Rechercher
+
+                </button>
+
+                <button
+                    class="btn btn-outline-secondary"
+                    (click)="reinitialiserFiltres()">
+
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+
+                    Réinitialiser
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= TABLE ================= -->
+
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <h5>
+
+                <i class="bi bi-table me-2"></i>
+
+                Liste des Achats
+
+            </h5>
+
+            <span>
+
+                {{ achats().length }} achat(s)
+
+            </span>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="finance-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>N° Achat</th>
+
+                        <th>Fournisseur</th>
+
+                        <th>Produit</th>
+
+                        <th>Qté</th>
+
+                        <th>P.U</th>
+
+                        <th>Total</th>
+
+                        <th>Date</th>
+
+                        @if(authService.canUpdate('ACHAT') || authService.canDelete('ACHAT')){
+
+                        <th>Actions</th>
+
+                        }
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for(achat of achats(); track achat.id){
+
+                    <tr>
+
+                        <td>#{{ achat.id }}</td>
+
+                        <td>{{ achat.numeroAchat }}</td>
+
+                        <td>{{ achat.fournisseur }}</td>
+
+                        <td>{{ achat.nomProduit }}</td>
+
+                        <td>{{ achat.quantiteAchetee }}</td>
+
+                        <td>{{ achat.prixAchatUnitaire | number }} BIF</td>
+
+                        <td class="fw-bold text-success">
+
+                            {{ achat.montantTotal | number }} BIF
+
+                        </td>
+
+                        <td>
+
+                            {{ achat.dateAchat | date:'dd/MM/yyyy' }}
+
+                        </td>
+
+                        @if(authService.canUpdate('ACHAT') || authService.canDelete('ACHAT')){
+
+                        <td class="actions">
+                                                        @if(authService.canUpdate('ACHAT')){
+
+                            <button
+                                class="btn-action edit"
+                                (click)="openEditModal(achat)"
+                                title="Modifier">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                            </button>
+
+                            }
+
+                            @if(authService.canDelete('ACHAT')){
+
+                            <button
+                                class="btn-action delete"
+                                (click)="deleteAchat(achat.id!)"
+                                title="Supprimer">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                            }
+
+                        </td>
+
+                        }
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= MODAL ================= -->
+
+@if(showModal){
+
+<div class="modal-overlay">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h3>
+
+                <i class="bi bi-cart-plus me-2"></i>
+
+                {{ isEditing ? 'Modifier un achat' : 'Nouvel achat' }}
+
+            </h3>
+
+            <button
+                class="close-btn"
+                (click)="closeModal()">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <input
+                type="hidden"
+                [(ngModel)]="currentAchat.produitId">
+
+            <!-- Produit -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Produit
+
+                </label>
+
+                <select
+                    [(ngModel)]="currentAchat.produitId"
+                    (change)="surChangementProduit()">
+
+                    <option
+                        [value]="0"
+                        disabled>
+
+                        -- Choisir un produit --
+
+                    </option>
+
+                    @for(p of produits(); track p.id){
+
+                    <option [value]="p.id">
+
+                        {{ p.nom }}
+
+                        ({{ p.code }})
+
+                    </option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <!-- Numéro -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Numéro Achat
+
+                </label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="currentAchat.numeroAchat">
+
+            </div>
+
+            <!-- Fournisseur -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Fournisseur
+
+                </label>
+
+                <input
+                    type="text"
+                    [(ngModel)]="currentAchat.fournisseur">
+
+            </div>
+
+            <!-- Nom Produit -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Produit sélectionné
+
+                </label>
+
+                <input
+                    type="text"
+                    [value]="currentAchat.nomProduit"
+                    readonly>
+
+            </div>
+
+            <!-- Quantité -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Quantité
+
+                </label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="currentAchat.quantiteAchetee"
+                    (input)="calculerMontant()">
+
+            </div>
+
+            <!-- Prix -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Prix unitaire
+
+                </label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="currentAchat.prixAchatUnitaire"
+                    (input)="calculerMontant()">
+
+            </div>
+
+            <!-- Total -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Montant total
+
+                </label>
+
+                <input
+                    type="number"
+                    [value]="currentAchat.montantTotal"
+                    readonly>
+
+            </div>
+
+            <!-- Date -->
+
+            <div class="form-group">
+
+                <label>
+
+                    Date Achat
+
+                </label>
+
+                @if(isEditing){
+
+                <input
+                    type="text"
+                    [value]="currentAchat.dateAchat"
+                    readonly>
+
+                }
+
+                @else{
+
+                <input
+                    type="date"
+                    [(ngModel)]="currentAchat.dateAchat">
+
+                }
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                class="btn btn-success"
+                (click)="saveAchat()">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                (click)="closeModal()">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Annuler
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}

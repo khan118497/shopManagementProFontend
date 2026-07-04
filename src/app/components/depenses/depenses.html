@@ -1,0 +1,505 @@
+<!-- ==========================================
+            PAGE HEADER
+=========================================== -->
+
+<div class="depense-page">
+
+    <div class="page-header">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-wallet2 me-2"></i>
+                Gestion des Dépenses
+            </h2>
+
+            <p class="page-subtitle">
+                Gérez les dépenses et suivez votre budget.
+            </p>
+
+        </div>
+
+        @if (authService.canCreate('DEPENSE')) {
+
+        <button
+            class="btn btn-primary btn-add"
+            (click)="openAddModal()">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            Nouvelle dépense
+
+        </button>
+
+        }
+
+    </div>
+
+    <!-- ==========================================
+                KPI
+    =========================================== -->
+
+    <div class="kpi-container">
+
+        <div class="kpi-card">
+
+            <div class="icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+            <div>
+
+                <h4>Total Actuel</h4>
+
+                <p>{{ getTotalActuel() | number }} BIF</p>
+
+            </div>
+
+        </div>
+
+        <div class="kpi-card">
+
+            <div class="icon">
+                <i class="bi bi-receipt-cutoff"></i>
+            </div>
+
+            <div>
+
+                <h4>Nombre de dépenses</h4>
+
+                <p>{{ depenses().length }}</p>
+
+            </div>
+
+        </div>
+
+        <div class="kpi-card">
+
+            <div class="icon">
+                <i class="bi bi-funnel-fill"></i>
+            </div>
+
+            <div>
+
+                <h4>Filtre actif</h4>
+
+                <p>{{ typeFiltre }}</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+                FILTRES
+    =========================================== -->
+
+    <div class="filter-card">
+
+        <div class="filter-header">
+
+            <i class="bi bi-funnel"></i>
+
+            <span>Filtres de recherche</span>
+
+        </div>
+
+        <div class="filter-content">
+
+            <div class="filter-group">
+
+                <label>Filtrer par</label>
+
+                <select
+                    [(ngModel)]="typeFiltre"
+                    (change)="surChangementFiltre()">
+
+                    <option value="toutes">
+                        Toutes les dépenses
+                    </option>
+
+                    <option value="aujourdhui">
+                        Aujourd'hui
+                    </option>
+
+                    <option value="semaine">
+                        Cette semaine
+                    </option>
+
+                    <option value="mois">
+                        Par mois
+                    </option>
+
+                    <option value="annee">
+                        Par année
+                    </option>
+
+                    <option value="periode">
+                        Par période
+                    </option>
+
+                </select>
+
+            </div>
+
+            @if(typeFiltre == 'mois'){
+
+            <div class="filter-group">
+
+                <label>Année</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="annee"
+                    placeholder="2026">
+
+            </div>
+
+            <div class="filter-group">
+
+                <label>Mois</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="mois"
+                    placeholder="6">
+
+            </div>
+
+            }
+
+            @if(typeFiltre == 'annee'){
+
+            <div class="filter-group">
+
+                <label>Année</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="annee">
+
+            </div>
+
+            }
+
+            @if(typeFiltre == 'periode'){
+
+            <div class="filter-group">
+
+                <label>Date début</label>
+
+                <input
+                    type="date"
+                    [(ngModel)]="dateDebut">
+
+            </div>
+
+            <div class="filter-group">
+
+                <label>Date fin</label>
+
+                <input
+                    type="date"
+                    [(ngModel)]="dateFin">
+
+            </div>
+
+            }
+
+            <div class="filter-buttons">
+
+                <button
+                    class="btn btn-primary"
+                    [disabled]="typeFiltre !== 'mois'
+                             && typeFiltre !== 'annee'
+                             && typeFiltre !== 'periode'"
+                    (click)="executerRecherche()">
+
+                    <i class="bi bi-search me-2"></i>
+
+                    Rechercher
+
+                </button>
+
+                <button
+                    class="btn btn-outline-secondary"
+                    (click)="reinitialiserFiltres()">
+
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+
+                    Réinitialiser
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+                TABLEAU
+    =========================================== -->
+
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <h5>
+
+                <i class="bi bi-table me-2"></i>
+
+                Liste des dépenses
+
+            </h5>
+
+            <span>
+
+                {{ depenses().length }} dépense(s)
+
+            </span>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="finance-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Libellé</th>
+
+                        <th>Catégorie</th>
+
+                        <th>Montant</th>
+
+                        <th>Date</th>
+
+                        @if(authService.canUpdate('DEPENSE') || authService.canDelete('DEPENSE')){
+
+                        <th>Actions</th>
+
+                        }
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for(depense of depenses(); track depense.id){
+
+                    <tr>
+
+                        <td>#{{ depense.id }}</td>
+
+                        <td class="title">
+                            {{ depense.libelle }}
+                        </td>
+
+                        <td>
+                            <span class="badge">
+                                {{ depense.categorie }}
+                            </span>
+                        </td>
+
+                        <td class="amount">
+                            {{ depense.montant | number }} BIF
+                        </td>
+
+                        <td>
+                            {{ depense.dateDepense }}
+                        </td>
+
+                        @if(authService.canUpdate('DEPENSE') || authService.canDelete('DEPENSE')){
+
+                        <td class="actions">
+
+                            @if(authService.canUpdate('DEPENSE')){
+
+                            <button
+                                class="btn-action edit"
+                                (click)="openEditModal(depense)"
+                                title="Modifier">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                            </button>
+
+                            }
+
+                            @if(authService.canDelete('DEPENSE')){
+
+                            <button
+                                class="btn-action delete"
+                                (click)="deleteDepense(depense.id!)"
+                                title="Supprimer">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                            }
+
+                        </td>
+
+                        }
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+            MODAL
+=========================================== -->
+
+@if(showModal){
+
+<div class="modal-overlay">
+
+    <div class="modal-box">
+
+        <!-- HEADER -->
+        <div class="modal-header">
+
+            <h3>
+
+                <i class="bi bi-wallet2 me-2"></i>
+
+                {{ isEditing ? 'Modifier la dépense' : 'Nouvelle dépense' }}
+
+            </h3>
+
+            <button
+                class="close-btn"
+                (click)="closeModal()">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="modal-body">
+
+            <!-- Libellé -->
+            <div class="form-group">
+
+                <label>Libellé</label>
+
+                <input
+                    type="text"
+                    [(ngModel)]="currentDepense.libelle"
+                    placeholder="Libellé de la dépense">
+
+            </div>
+
+            <!-- Catégorie -->
+            <div class="form-group">
+
+                <label>Catégorie</label>
+
+                <input
+                    type="text"
+                    [(ngModel)]="currentDepense.categorie"
+                    placeholder="Catégorie">
+
+            </div>
+
+            <!-- Montant -->
+            <div class="form-group">
+
+                <label>Montant</label>
+
+                <input
+                    type="number"
+                    [(ngModel)]="currentDepense.montant"
+                    placeholder="Montant">
+
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+
+                <label>Date</label>
+
+                @if(isEditing){
+
+                <input
+                    type="text"
+                    [value]="currentDepense.dateDepense"
+                    readonly>
+
+                }
+
+                @else{
+
+                <input
+                    type="date"
+                    [(ngModel)]="currentDepense.dateDepense">
+
+                }
+
+            </div>
+
+            <!-- Description (prend toute la largeur) -->
+            <div class="form-group">
+
+                <label>Description</label>
+
+                <textarea
+                    rows="3"
+                    [(ngModel)]="currentDepense.description"
+                    placeholder="Description de la dépense...">
+                </textarea>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="modal-footer">
+
+            <button
+                class="btn btn-success"
+                (click)="saveDepense()">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                (click)="closeModal()">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Annuler
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}

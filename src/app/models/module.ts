@@ -1,0 +1,17 @@
+export enum Module {
+
+  DASHBOARD = 'DASHBOARD',
+
+  PRODUIT = 'PRODUIT',
+
+  ACHAT = 'ACHAT',
+
+  VENTE = 'VENTE',
+
+  DEPENSE = 'DEPENSE',
+
+  BENEFICE = 'BENEFICE',
+
+  UTILISATEUR = 'UTILISATEUR'
+
+}
